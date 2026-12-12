@@ -5,6 +5,7 @@ import {
   HttpException,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { Logger } from '../../logger/logger.service.js';
 import { IErrorResponse } from '../interfaces/error-response.interface.js';
 
 @Catch()
@@ -24,7 +25,11 @@ export class GlobalExceptionsFilter implements ExceptionFilter {
       message = exception.message;
       error = exception.errorCode ?? error;
     } else {
-      console.log(exception);
+      Logger.error({
+        context: 'global',
+        message: 'Unhandled global exception',
+        error: exception,
+      });
     }
 
     res.status(statusCode).json({

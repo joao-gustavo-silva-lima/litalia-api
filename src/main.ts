@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { configureApp } from './common/config/configure-app.js';
+import { Logger } from './common/logger/logger.service.js';
 
 async function bootstrap() {
   try {
@@ -10,7 +11,11 @@ async function bootstrap() {
 
     await app.listen(process.env.PORT ?? 3000);
   } catch (error) {
-    console.log('An error ocurred during the bootstrap:', error);
+    Logger.fatal({
+      error,
+      context: 'main',
+      message: 'A fatal error ocurred during the bootstrap',
+    });
     process.exit(1);
   }
 }

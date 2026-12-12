@@ -1,50 +1,51 @@
 import { Injectable } from '@nestjs/common';
+import logger from 'jet-logger';
 import { randomUUID } from 'node:crypto';
 import { IExceptionLog } from './interfaces/exception-log.interface.js';
+import { ILogInput } from './interfaces/log-input.interface.js';
 import { ILog } from './interfaces/log.interface.js';
 import { IRequestLog } from './interfaces/request-log.interface.js';
-import { ILogInput } from './interfaces/log-input.interface.js';
 
-const consoleMethods: Record<ILog['level'], typeof console.log> = {
-  fatal: console.error,
-  error: console.error,
-  log: console.log,
-  warn: console.warn,
-  debug: console.info,
-  verbose: console.info,
+const consoleMethods: Record<ILog['level'], typeof logger.out> = {
+  fatal: logger.err,
+  error: logger.err,
+  log: logger.out,
+  warn: logger.warn,
+  debug: logger.info,
+  verbose: logger.info,
 };
 
 @Injectable()
-export class LoggerService {
-  fatal(log: IExceptionLog): void {
+export class Logger {
+  static fatal(log: IExceptionLog): void {
     this.execute('fatal', log);
   }
 
-  error(log: IExceptionLog): void {
+  static error(log: IExceptionLog): void {
     this.execute('error', log);
   }
 
-  log(log: IRequestLog): void {
+  static log(log: IRequestLog): void {
     this.execute('log', log);
   }
 
-  warn(log: IRequestLog): void {
+  static warn(log: IRequestLog): void {
     this.execute('warn', log);
   }
 
-  debug(log: IRequestLog): void {
+  static debug(log: IRequestLog): void {
     this.execute('debug', log);
   }
 
-  verbose(log: IRequestLog): void {
+  static verbose(log: IRequestLog): void {
     this.execute('verbose', log);
   }
 
-  private execute(
+  private static execute(
     severity: ILog['level'],
-    log: ILogInput,
+    { message, ...log }: ILogInput,
   ): void {
-    consoleMethods[severity]({
+    consoleMethods[severity](message, {
       ...log,
       level: severity,
       requestId: randomUUID(),
