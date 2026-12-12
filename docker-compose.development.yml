@@ -1,0 +1,16 @@
+services:
+  litalia_db:
+    container_name: litalia_db
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - '9876:5432'
+    environment:
+      - POSTGRES_USER=litalia_user
+      - POSTGRES_PASSWORD=litalia_password
+      - POSTGRES_DB=litalia_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

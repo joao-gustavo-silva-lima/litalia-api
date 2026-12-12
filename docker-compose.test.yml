@@ -1,0 +1,13 @@
+services:
+  litalia_test_db:
+    container_name: litalia_test_db
+    image: postgres:16-alpine
+    ports:
+      - '4321:5432'
+    restart: 'unless-stopped'
+    environment:
+      - POSTGRES_USER=litalia_test_user
+      - POSTGRES_PASSWORD=litalia_test_password
+      - POSTGRES_DB=litalia_test_db
+    tmpfs:
+      - /var/lib/postgresql/data:size=512M
