@@ -1,1 +1,23 @@
 // use prisma-8
+enum UserStatus {
+  PENDING_ACTIVATION
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+model User {
+  id              Uuid               @id
+  name            String
+  email           String             @unique
+  passwordHash    String?
+  status          UserStatus         @default(PENDING_ACTIVATION)
+  emailVerifiedAt DateTime?
+  createdAt       temporal.CreatedAt
+  updatedAt       temporal.UpdatedAt
+
+  @@check(
+    expression: sql`(status = 'PENDING_ACTIVATION' AND "passwordHash" IS NULL AND "emailVerifiedAt" IS NULL) OR (status <> 'PENDING_ACTIVATION' AND "passwordHash" IS NOT NULL AND "emailVerifiedAt" IS NOT NULL)`,
+    name: "user_activation_credentials_check"
+  )
+}
