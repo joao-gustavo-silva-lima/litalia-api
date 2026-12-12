@@ -8,5 +8,11 @@ configDotenv({
 });
 
 export function configureApp(app: INestApplication) {
-  app.useGlobalPipes(new ValidationPipe({ transform: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
 }
