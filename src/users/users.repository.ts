@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto } from './dtos/create-user.dto.js';
 import { UpdateUserDto } from './dtos/update-user.dto.js';
 import { UserEmailAlreadyExistsError } from './errors/user-email-already-exists.error.js';
+import { and } from '@prisma/orm-family-sql/orm-client';
 
 @Injectable()
 export class UsersRepository {
@@ -28,14 +29,27 @@ export class UsersRepository {
     return this.prismaService.db.orm.public.User.whereUnique({ id }).first();
   }
 
-  findOneByEmail(email: string) {
-    return this.prismaService.db.orm.public.User.whereUnique({ email }).first();
+  findOneByEmail(email: string, exceptId?: string) {
+    return this.prismaService.db.orm.public.User.where((u) =>
+      and(u.email.eq(email), ...(exceptId ? [u.id.neq(exceptId)] : [])),
+    ).first();
   }
 
-  update(id: string, updateUserDto: UpdateUserDto) {
-    return this.prismaService.db.orm.public.User.whereUnique({ id }).update(
-      updateUserDto,
-    );
+  async update(id: string, updateUserDto: UpdateUserDto) {
+    try {
+      return await this.prismaService.db.orm.public.User.whereUnique({
+        id,
+      }).update(updateUserDto);
+    } catch (error) {
+      if (
+        updateUserDto.email !== undefined &&
+        this.prismaService.isUniqueViolation(error, 'email')
+      ) {
+        throw new UserEmailAlreadyExistsError(updateUserDto.email);
+      }
+
+      throw error;
+    }
   }
 
   remove(id: string) {

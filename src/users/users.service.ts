@@ -29,16 +29,25 @@ export class UsersService {
     return user;
   }
 
-  update(id: string, updateUserDto: UpdateUserDto) {
-    return `This action updates a #${id} user`;
+  async update(id: string, updateUserDto: UpdateUserDto) {
+    await this.findOne(id);
+
+    if (updateUserDto.email !== undefined) {
+      await this.catchExistentEmail(updateUserDto.email);
+    }
+
+    return this.usersRepository.update(id, updateUserDto);
   }
 
   remove(id: string) {
     return `This action removes a #${id} user`;
   }
 
-  private async catchExistentEmail(email: string) {
-    const existentEmail = await this.usersRepository.findOneByEmail(email);
+  private async catchExistentEmail(email: string, exceptId?: string) {
+    const existentEmail = await this.usersRepository.findOneByEmail(
+      email,
+      exceptId,
+    );
 
     if (existentEmail) {
       throw new UserEmailAlreadyExistsError(email);
