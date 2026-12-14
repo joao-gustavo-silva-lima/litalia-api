@@ -1,14 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { mockPrismaFactory } from '../prisma/testing/factories/mock-prisma.factory.js';
+import { UserEmailAlreadyExistsError } from './errors/user-email-already-exists.error.js';
+import { UserNotFoundError } from './errors/user-not-found.error.js';
+import { createUserDtoFixture } from './testing/fixtures/create-user-dto.fixture.js';
+import { userDtoFixture } from './testing/fixtures/user-dto.fixture.js';
 import { UsersRepository } from './users.repository.js';
 import { UsersService } from './users.service.js';
-import { userDtoFixture } from './testing/fixtures/user-dto.fixture.js';
-import { createUserDtoFixture } from './testing/fixtures/create-user-dto.fixture.js';
-import { UserEmailAlreadyExistsError } from './errors/user-email-already-exists.error.js';
 
 let service: UsersService;
 const { mock, shortHandMock } = mockPrismaFactory('User', [
+  'all',
   'first',
   'create',
   'whereUnique',
@@ -52,5 +54,40 @@ describe('create', () => {
     );
 
     expect(shortHandMock.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('findAll', () => {
+  it('should return all users', async () => {
+    const users = [userDtoFixture];
+    shortHandMock.all.mockResolvedValueOnce(users);
+
+    const result = await service.findAll();
+
+    expect(result).toBe(users);
+    expect(shortHandMock.all).toHaveBeenCalled();
+  });
+});
+
+describe('findOne', () => {
+  it('should return the user with the given ID', async () => {
+    const id = 'user-id';
+    shortHandMock.first.mockResolvedValueOnce(userDtoFixture);
+
+    const result = await service.findOne(id);
+
+    expect(result).toBe(userDtoFixture);
+    expect(shortHandMock.whereUnique).toHaveBeenCalledExactlyOnceWith({ id });
+    expect(shortHandMock.first).toHaveBeenCalled();
+  });
+
+  it('should throw UserNotFoundError when user does not exist', async () => {
+    const id = 'user-id';
+    shortHandMock.first.mockResolvedValueOnce(null);
+
+    await expect(() => service.findOne(id)).rejects.toThrow(UserNotFoundError);
+
+    expect(shortHandMock.whereUnique).toHaveBeenCalledExactlyOnceWith({ id });
+    expect(shortHandMock.first).toHaveBeenCalled();
   });
 });

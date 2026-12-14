@@ -71,6 +71,42 @@ describe('POST /users', () => {
   });
 });
 
+describe('GET /users', () => {
+  it('should return all users', async () => {
+    await db.orm.public.User.create(createUserDtoFixture);
+
+    const response = await request(app.getHttpServer()).get('/users');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual([userResponseFixture]);
+  });
+});
+
+describe('GET /users/:id', () => {
+  it('should return the user with the given ID', async () => {
+    const user = await db.orm.public.User.create(createUserDtoFixture);
+
+    const response = await request(app.getHttpServer()).get(
+      `/users/${user.id}`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body).toStrictEqual({
+      ...userResponseFixture,
+      id: user.id,
+    });
+  });
+
+  it('should respond with 404 when user does not exist', async () => {
+    const response = await request(app.getHttpServer()).get(
+      '/users/00000000-0000-4000-8000-000000000000',
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.body.error).toBe('USER_NOT_FOUND');
+  });
+});
+
 afterAll(async () => {
   await app.close();
 });
