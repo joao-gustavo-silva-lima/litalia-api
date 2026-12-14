@@ -4,9 +4,9 @@ import request from 'supertest';
 import { configureApp } from '../common/config/configure-app.js';
 import { db } from '../prisma/db.js';
 import { createUserDtoFixture } from './testing/fixtures/create-user-dto.fixture.js';
-import { UsersModule } from './users.module.js';
 import { userDtoFixture } from './testing/fixtures/user-dto.fixture.js';
 import { userResponseFixture } from './testing/fixtures/user-response.fixture.js';
+import { UsersModule } from './users.module.js';
 
 let app: INestApplication;
 
@@ -197,6 +197,33 @@ describe('PATCH /users/:id', () => {
       id: userToUpdate.id,
       email: 'other@email.com',
     });
+  });
+});
+
+describe('DELETE /users/:id', () => {
+  it('should remove the user from the database', async () => {
+    const user = await db.orm.public.User.create(createUserDtoFixture);
+
+    const response = await request(app.getHttpServer()).delete(
+      `/users/${user.id}`,
+    );
+
+    expect(response.status).toBe(200);
+
+    const persistData = await db.orm.public.User.whereUnique({
+      id: user.id,
+    }).first();
+
+    expect(persistData).toBeNull();
+  });
+
+  it('should respond with 404 when user does not exist', async () => {
+    const response = await request(app.getHttpServer()).delete(
+      '/users/00000000-0000-4000-8000-000000000000',
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.body.error).toBe('USER_NOT_FOUND');
   });
 });
 

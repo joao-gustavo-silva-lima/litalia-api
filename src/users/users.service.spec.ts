@@ -16,6 +16,7 @@ const { mock, shortHandMock } = mockPrismaFactory('User', [
   'create',
   'whereUnique',
   'update',
+  'delete',
 ]);
 
 beforeEach(async () => {
@@ -106,9 +107,7 @@ describe('update', () => {
     const result = await service.update(id, updateUserDto);
 
     expect(result).toBe(userDtoFixture);
-    expect(shortHandMock.update).toHaveBeenCalledExactlyOnceWith(
-      updateUserDto,
-    );
+    expect(shortHandMock.update).toHaveBeenCalledExactlyOnceWith(updateUserDto);
     expect(shortHandMock.whereUnique).toHaveBeenCalledTimes(2);
     expect(shortHandMock.whereUnique).toHaveBeenNthCalledWith(1, { id });
     expect(shortHandMock.whereUnique).toHaveBeenNthCalledWith(2, { id });
@@ -136,5 +135,31 @@ describe('update', () => {
     ).rejects.toThrow(UserEmailAlreadyExistsError);
 
     expect(shortHandMock.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('remove', () => {
+  it('should return the removed user and delegate the removal to the repository', async () => {
+    const id = 'user-id';
+    shortHandMock.first.mockResolvedValueOnce(userDtoFixture);
+    shortHandMock.delete.mockResolvedValueOnce(userDtoFixture);
+
+    const result = await service.remove(id);
+
+    expect(result).toBe(userDtoFixture);
+    expect(shortHandMock.delete).toHaveBeenCalledExactlyOnceWith();
+    expect(shortHandMock.whereUnique).toHaveBeenCalledTimes(2);
+    expect(shortHandMock.whereUnique).toHaveBeenNthCalledWith(1, { id });
+    expect(shortHandMock.whereUnique).toHaveBeenNthCalledWith(2, { id });
+  });
+
+  it('should throw UserNotFoundError and interrupt the removal when user does not exist', async () => {
+    shortHandMock.first.mockResolvedValueOnce(null);
+
+    await expect(() => service.remove('user-id')).rejects.toThrow(
+      UserNotFoundError,
+    );
+
+    expect(shortHandMock.delete).not.toHaveBeenCalled();
   });
 });
