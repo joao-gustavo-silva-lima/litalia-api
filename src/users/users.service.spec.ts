@@ -12,8 +12,10 @@ let service: UsersService;
 const { mock, shortHandMock } = mockPrismaFactory('User', [
   'all',
   'first',
+  'where',
   'create',
   'whereUnique',
+  'update',
 ]);
 
 beforeEach(async () => {
@@ -89,5 +91,50 @@ describe('findOne', () => {
 
     expect(shortHandMock.whereUnique).toHaveBeenCalledExactlyOnceWith({ id });
     expect(shortHandMock.first).toHaveBeenCalled();
+  });
+});
+
+describe('update', () => {
+  it('should return the updated user and delegate the update DTO to the repository', async () => {
+    const id = 'user-id';
+    const updateUserDto = {
+      name: 'Updated Testing User',
+    };
+    shortHandMock.first.mockResolvedValueOnce(userDtoFixture);
+    shortHandMock.update.mockResolvedValueOnce(userDtoFixture);
+
+    const result = await service.update(id, updateUserDto);
+
+    expect(result).toBe(userDtoFixture);
+    expect(shortHandMock.update).toHaveBeenCalledExactlyOnceWith(
+      updateUserDto,
+    );
+    expect(shortHandMock.whereUnique).toHaveBeenCalledTimes(2);
+    expect(shortHandMock.whereUnique).toHaveBeenNthCalledWith(1, { id });
+    expect(shortHandMock.whereUnique).toHaveBeenNthCalledWith(2, { id });
+  });
+
+  it('should throw UserNotFoundError and interrupt the update when user does not exist', async () => {
+    const id = 'user-id';
+    shortHandMock.first.mockResolvedValueOnce(null);
+
+    await expect(() =>
+      service.update(id, { name: 'Updated Testing User' }),
+    ).rejects.toThrow(UserNotFoundError);
+
+    expect(shortHandMock.update).not.toHaveBeenCalled();
+  });
+
+  it('should throw UserEmailAlreadyExistsError and interrupt the update when email already exists', async () => {
+    const id = 'user-id';
+    shortHandMock.first
+      .mockResolvedValueOnce(userDtoFixture)
+      .mockResolvedValueOnce(userDtoFixture);
+
+    await expect(() =>
+      service.update(id, { email: 'existing@email.com' }),
+    ).rejects.toThrow(UserEmailAlreadyExistsError);
+
+    expect(shortHandMock.update).not.toHaveBeenCalled();
   });
 });
