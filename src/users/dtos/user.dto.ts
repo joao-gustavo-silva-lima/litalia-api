@@ -10,7 +10,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-enum UserStatus {
+export enum UserStatus {
   PENDING_ACTIVATION = 'PENDING_ACTIVATION',
   ACTIVE = 'ACTIVE',
   SUSPENDED = 'SUSPENDED',
@@ -39,7 +39,7 @@ export class UserDto {
   @IsNotEmpty()
   @MinLength(12)
   @MaxLength(128)
-  passwordHash: string;
+  passwordHash: string | null;
 
   @IsDate()
   createdAt: Date;
@@ -48,5 +48,5 @@ export class UserDto {
   updatedAt: Date;
 
   @IsDate()
-  emailVerifiedAt: Date;
+  emailVerifiedAt: Date | null;
 }
