@@ -48,7 +48,6 @@ export class Logger {
     consoleMethods[severity](message, {
       ...log,
       level: severity,
-      requestId: randomUUID(),
       timestamp: new Date().toISOString(),
     } satisfies ILog);
   }

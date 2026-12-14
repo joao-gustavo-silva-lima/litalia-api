@@ -7,6 +7,7 @@ import {
 import { Request, Response } from 'express';
 import { Logger } from '../../logger/logger.service.js';
 import { IErrorResponse } from '../interfaces/error-response.interface.js';
+import { randomUUID } from 'node:crypto';
 
 @Catch()
 export class GlobalExceptionsFilter implements ExceptionFilter {
@@ -26,9 +27,10 @@ export class GlobalExceptionsFilter implements ExceptionFilter {
       error = exception.errorCode ?? error;
     } else {
       Logger.error({
-        context: 'global',
-        message: 'Unhandled global exception',
         error: exception,
+        context: 'global',
+        requestId: req.id ?? randomUUID(),
+        message: 'Unhandled global exception',
       });
     }
 

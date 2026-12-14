@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { configDotenv } from 'dotenv';
+import { LoggerInterceptor } from '../common/interceptors/logger.interceptor.js';
 
 const NODE_ENV = process.env.NODE_ENV === 'test' ? 'test' : 'development';
 
@@ -15,4 +16,6 @@ export function configureApp(app: INestApplication) {
       forbidNonWhitelisted: true,
     }),
   );
+
+  app.useGlobalInterceptors(new LoggerInterceptor());
 }

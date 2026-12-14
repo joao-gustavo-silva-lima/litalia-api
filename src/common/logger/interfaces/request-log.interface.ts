@@ -3,8 +3,10 @@ import { ILogInput } from './log-input.interface.js';
 
 export interface IRequestLog extends ILogInput {
   path: string;
-  userId: string;
+  method: string;
   duration: number;
+  requestId: string;
   statusCode: HttpStatus;
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+  userId?: string;
 }
