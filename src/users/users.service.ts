@@ -3,6 +3,7 @@ import { CreateUserDto } from './dtos/create-user.dto.js';
 import { UpdateUserDto } from './dtos/update-user.dto.js';
 import { UserEmailAlreadyExistsError } from './errors/user-email-already-exists.error.js';
 import { UsersRepository } from './users.repository.js';
+import { UserNotFoundError } from './errors/user-not-found.error.js';
 
 @Injectable()
 export class UsersService {
@@ -15,11 +16,17 @@ export class UsersService {
   }
 
   findAll() {
-    return `This action returns all users`;
+    return this.usersRepository.findAll();
   }
 
-  findOne(id: string) {
-    return `This action returns a #${id} user`;
+  async findOne(id: string) {
+    const user = await this.usersRepository.findOne(id);
+
+    if (user === null) {
+      throw new UserNotFoundError(id);
+    }
+
+    return user;
   }
 
   update(id: string, updateUserDto: UpdateUserDto) {
