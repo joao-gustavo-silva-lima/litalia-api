@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { configureApp } from './common/config/configure-app.js';
+import { configureApp } from './config/configure-app.js';
 import { Logger } from './common/logger/logger.service.js';
 
 async function bootstrap() {

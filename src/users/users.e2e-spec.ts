@@ -1,7 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { configureApp } from '../common/config/configure-app.js';
+import { configureApp } from '../config/configure-app.js';
 import { db } from '../prisma/db.js';
 import { createUserDtoFixture } from './testing/fixtures/create-user-dto.fixture.js';
 import { userDtoFixture } from './testing/fixtures/user-dto.fixture.js';
