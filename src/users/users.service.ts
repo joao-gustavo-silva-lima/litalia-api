@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto.js';
 import { UpdateUserDto } from './dtos/update-user.dto.js';
 import { UserEmailAlreadyExistsError } from './errors/user-email-already-exists.error.js';
-import { UsersRepository } from './users.repository.js';
 import { UserNotFoundError } from './errors/user-not-found.error.js';
+import { UsersRepository } from './users.repository.js';
 
 @Injectable()
 export class UsersService {
@@ -39,8 +39,10 @@ export class UsersService {
     return this.usersRepository.update(id, updateUserDto);
   }
 
-  remove(id: string) {
-    return `This action removes a #${id} user`;
+  async remove(id: string) {
+    await this.findOne(id);
+
+    return this.usersRepository.remove(id);
   }
 
   private async catchExistentEmail(email: string, exceptId?: string) {

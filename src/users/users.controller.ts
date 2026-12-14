@@ -11,8 +11,8 @@ import {
 } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto.js';
 import { UpdateUserDto } from './dtos/update-user.dto.js';
-import { UsersService } from './users.service.js';
 import { UsersExceptionFilter } from './filters/users-exception.filter.js';
+import { UsersService } from './users.service.js';
 
 @UseFilters(UsersExceptionFilter)
 @Controller('users')

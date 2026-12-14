@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { and } from '@prisma/orm-family-sql/orm-client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUserDto } from './dtos/create-user.dto.js';
 import { UpdateUserDto } from './dtos/update-user.dto.js';
 import { UserEmailAlreadyExistsError } from './errors/user-email-already-exists.error.js';
-import { and } from '@prisma/orm-family-sql/orm-client';
 
 @Injectable()
 export class UsersRepository {
