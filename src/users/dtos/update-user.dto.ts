@@ -7,7 +7,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-export class UpdateUserIdentityDto {
+export class UpdateUserDto {
   @IsOptional()
   @IsString()
   @MinLength(2)
@@ -15,9 +15,7 @@ export class UpdateUserIdentityDto {
   name?: string;
 
   @IsOptional()
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsEmail()
   @MaxLength(254)
   email?: string;

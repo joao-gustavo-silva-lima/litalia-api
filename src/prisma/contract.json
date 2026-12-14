@@ -260,7 +260,7 @@
     "storageHash": "ff56952040c7b7f7138173777d050716b42224d84a6b87d4ad85c9a3b0e0da57"
   },
   "execution": {
-    "executionHash": "ca1db206ab948980eb4c846b0b2f2d095ac266f988fc0a5039aa7a1b40945695",
+    "executionHash": "4536cb6d6c4b8409dc67db2fe52c5cd34f4266b929a7998c64e207880b80d29d",
     "mutations": {
       "defaults": [
         {
@@ -274,6 +274,17 @@
           "ref": {
             "entry": "User",
             "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "User",
+            "field": "id",
             "namespace": "public"
           }
         },

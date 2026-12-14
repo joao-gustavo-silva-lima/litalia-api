@@ -7,7 +7,7 @@ enum UserStatus {
 }
 
 model User {
-  id              Uuid               @id
+  id              Uuid               @id @onCreate(uuid())
   name            String
   email           String             @unique
   passwordHash    String?
@@ -16,8 +16,5 @@ model User {
   createdAt       temporal.CreatedAt
   updatedAt       temporal.UpdatedAt
 
-  @@check(
-    expression: sql`(status = 'PENDING_ACTIVATION' AND "passwordHash" IS NULL AND "emailVerifiedAt" IS NULL) OR (status <> 'PENDING_ACTIVATION' AND "passwordHash" IS NOT NULL AND "emailVerifiedAt" IS NOT NULL)`,
-    name: "user_activation_credentials_check"
-  )
+  @@check(expression: sql`(status = 'PENDING_ACTIVATION' AND "passwordHash" IS NULL AND "emailVerifiedAt" IS NULL) OR (status <> 'PENDING_ACTIVATION' AND "passwordHash" IS NOT NULL AND "emailVerifiedAt" IS NOT NULL)`, name: "user_activation_credentials_check")
 }
