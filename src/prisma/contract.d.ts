@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ff56952040c7b7f7138173777d050716b42224d84a6b87d4ad85c9a3b0e0da57'>;
+  StorageHashBase<'9e084864bdaa19c7e731dad6a6791235720b452877fb4eb00e25e913fd3da649'>;
 export type ExecutionHash =
-  ExecutionHashBase<'4536cb6d6c4b8409dc67db2fe52c5cd34f4266b929a7998c64e207880b80d29d'>;
+  ExecutionHashBase<'4922400c71c42b818d4824d5e321ec763629fbaf0875b5bf3b89441a008d5edd'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -273,6 +273,16 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Employee: {
+        readonly position: {
+          readonly output: 'MANAGER' | 'HR' | 'CHEF' | 'KITCHEN' | 'WAITER' | 'DELIVERY_PERSON';
+          readonly input: 'MANAGER' | 'HR' | 'CHEF' | 'KITCHEN' | 'WAITER' | 'DELIVERY_PERSON';
+        };
+        readonly status: {
+          readonly output: 'ACTIVE' | 'ON_LEAVE' | 'TERMINATED';
+          readonly input: 'ACTIVE' | 'ON_LEAVE' | 'TERMINATED';
+        };
+      };
       readonly User: {
         readonly status: {
           readonly output: 'PENDING_ACTIVATION' | 'ACTIVE' | 'SUSPENDED' | 'DISABLED';
@@ -300,6 +310,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly Employee: {
+      readonly position: {
+        readonly output: 'MANAGER' | 'HR' | 'CHEF' | 'KITCHEN' | 'WAITER' | 'DELIVERY_PERSON';
+        readonly input: 'MANAGER' | 'HR' | 'CHEF' | 'KITCHEN' | 'WAITER' | 'DELIVERY_PERSON';
+      };
+      readonly status: {
+        readonly output: 'ACTIVE' | 'ON_LEAVE' | 'TERMINATED';
+        readonly input: 'ACTIVE' | 'ON_LEAVE' | 'TERMINATED';
+      };
+    };
     readonly User: {
       readonly status: {
         readonly output: 'PENDING_ACTIVATION' | 'ACTIVE' | 'SUSPENDED' | 'DISABLED';
@@ -324,6 +344,25 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Customer = {
+    createdAt: FieldOutputTypes['public']['Customer']['createdAt'];
+    id: FieldOutputTypes['public']['Customer']['id'];
+    updatedAt: FieldOutputTypes['public']['Customer']['updatedAt'];
+    userId: FieldOutputTypes['public']['Customer']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
+  export type public_Employee = {
+    createdAt: FieldOutputTypes['public']['Employee']['createdAt'];
+    hireDate: FieldOutputTypes['public']['Employee']['hireDate'];
+    id: FieldOutputTypes['public']['Employee']['id'];
+    position: FieldOutputTypes['public']['Employee']['position'];
+    status: FieldOutputTypes['public']['Employee']['status'];
+    updatedAt: FieldOutputTypes['public']['Employee']['updatedAt'];
+    userId: FieldOutputTypes['public']['Employee']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
@@ -339,6 +378,8 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    Customer: Models.public_Customer;
+    Employee: Models.public_Employee;
     User: Models.public_User;
   };
 };
@@ -361,6 +402,124 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Customer: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Customer';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Employee: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly hireDate: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Employee';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -426,6 +585,21 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly EmployeePosition: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'MANAGER',
+                'HR',
+                'CHEF',
+                'KITCHEN',
+                'WAITER',
+                'DELIVERY_PERSON',
+              ];
+            };
+            readonly EmploymentStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'ON_LEAVE', 'TERMINATED'];
+            };
             readonly UserStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING_ACTIVATION', 'ACTIVE', 'SUSPENDED', 'DISABLED'];
@@ -441,12 +615,131 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Customer: { readonly namespace: 'public' & NamespaceId; readonly model: 'Customer' };
+    readonly Employee: { readonly namespace: 'public' & NamespaceId; readonly model: 'Employee' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Customer: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Customer';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly Employee: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly hireDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Employee';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly hireDate: { readonly column: 'hireDate' };
+                readonly id: { readonly column: 'id' };
+                readonly position: { readonly column: 'position' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly createdAt: {
@@ -512,6 +805,25 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly EmployeePosition: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'MANAGER'; readonly value: 'MANAGER' },
+              { readonly name: 'HR'; readonly value: 'HR' },
+              { readonly name: 'CHEF'; readonly value: 'CHEF' },
+              { readonly name: 'KITCHEN'; readonly value: 'KITCHEN' },
+              { readonly name: 'WAITER'; readonly value: 'WAITER' },
+              { readonly name: 'DELIVERY_PERSON'; readonly value: 'DELIVERY_PERSON' },
+            ];
+          };
+          readonly EmploymentStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'ON_LEAVE'; readonly value: 'ON_LEAVE' },
+              { readonly name: 'TERMINATED'; readonly value: 'TERMINATED' },
+            ];
+          };
           readonly UserStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -523,6 +835,19 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly EmployeePosition: readonly [
+            { readonly name: 'MANAGER'; readonly value: 'MANAGER' },
+            { readonly name: 'HR'; readonly value: 'HR' },
+            { readonly name: 'CHEF'; readonly value: 'CHEF' },
+            { readonly name: 'KITCHEN'; readonly value: 'KITCHEN' },
+            { readonly name: 'WAITER'; readonly value: 'WAITER' },
+            { readonly name: 'DELIVERY_PERSON'; readonly value: 'DELIVERY_PERSON' },
+          ];
+          readonly EmploymentStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'ON_LEAVE'; readonly value: 'ON_LEAVE' },
+            { readonly name: 'TERMINATED'; readonly value: 'TERMINATED' },
+          ];
           readonly UserStatus: readonly [
             { readonly name: 'PENDING_ACTIVATION'; readonly value: 'PENDING_ACTIVATION' },
             { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
@@ -560,6 +885,80 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Customer';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Customer';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Customer';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Employee';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Employee';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Employee';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: {
             readonly id: 'timestampNow';

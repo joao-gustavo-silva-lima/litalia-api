@@ -6,6 +6,21 @@ enum UserStatus {
   DISABLED
 }
 
+enum EmployeePosition {
+  MANAGER
+  HR
+  CHEF
+  KITCHEN
+  WAITER
+  DELIVERY_PERSON
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
 model User {
   id              Uuid               @id @onCreate(uuid())
   name            String
@@ -17,4 +32,25 @@ model User {
   updatedAt       temporal.UpdatedAt
 
   @@check(expression: sql`(status = 'PENDING_ACTIVATION' AND "passwordHash" IS NULL AND "emailVerifiedAt" IS NULL) OR (status <> 'PENDING_ACTIVATION' AND "passwordHash" IS NOT NULL AND "emailVerifiedAt" IS NOT NULL)`, name: "user_activation_credentials_check")
+}
+
+model Employee {
+  id        Uuid               @id @onCreate(uuid())
+  userId    Uuid               @unique
+  position  EmployeePosition
+  status    EmploymentStatus   @default(ACTIVE)
+  hireDate  DateTime           @default(now())
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+
+model Customer {
+  id        Uuid               @id @onCreate(uuid())
+  userId    Uuid               @unique
+  createdAt temporal.CreatedAt
+  updatedAt temporal.UpdatedAt
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Restrict)
 }
