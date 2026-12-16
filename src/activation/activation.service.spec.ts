@@ -10,3 +10,5 @@ beforeEach(async () => {
 
   service = module.get<ActivationService>(ActivationService);
 });
+
+describe.skip('');

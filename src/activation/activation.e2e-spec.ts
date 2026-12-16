@@ -17,6 +17,8 @@ beforeAll(async () => {
   await app.init();
 });
 
+describe.skip('');
+
 afterAll(async () => {
   await app.close();
 });

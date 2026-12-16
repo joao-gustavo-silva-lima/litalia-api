@@ -5,8 +5,9 @@ export default defineConfig({
   // added by `nest g library`. Requires Vite 8, which ships this option.
   resolve: { tsconfigPaths: true },
   test: {
-    globals: true,
     root: './',
+    globals: true,
+    fileParallelism: false,
     include: ['**/*.spec.ts'],
   },
 });
