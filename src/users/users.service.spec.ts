@@ -136,6 +136,22 @@ describe('update', () => {
 
     expect(shortHandMock.update).not.toHaveBeenCalled();
   });
+
+  it('should allow keeping the current email when updating a user', async () => {
+    const id = 'user-id';
+    const updateUserDto = { email: userDtoFixture.email };
+    shortHandMock.first
+      .mockResolvedValueOnce(userDtoFixture)
+      .mockResolvedValueOnce(null);
+    shortHandMock.update.mockResolvedValueOnce(userDtoFixture);
+
+    const result = await service.update(id, updateUserDto);
+
+    expect(result).toBe(userDtoFixture);
+    expect(shortHandMock.update).toHaveBeenCalledExactlyOnceWith(
+      updateUserDto,
+    );
+  });
 });
 
 describe('remove', () => {

@@ -33,7 +33,7 @@ export class UsersService {
     await this.findOne(id);
 
     if (updateUserDto.email !== undefined) {
-      await this.catchExistentEmail(updateUserDto.email);
+      await this.catchExistentEmail(updateUserDto.email, id);
     }
 
     return this.usersRepository.update(id, updateUserDto);

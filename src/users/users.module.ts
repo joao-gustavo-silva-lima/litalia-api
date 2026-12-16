@@ -7,5 +7,6 @@ import { UsersService } from './users.service.js';
 @Module({
   controllers: [UsersController],
   providers: [UsersService, UsersRepository, PrismaService],
+  exports: [UsersService],
 })
 export class UsersModule {}
