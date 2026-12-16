@@ -3,9 +3,10 @@ import { PrismaService } from './prisma/prisma.service.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ActivationModule } from './activation/activation.module.js';
+import { EmployeesModule } from './employees/employees.module.js';
 
 @Module({
-  imports: [PrismaModule, UsersModule, ActivationModule],
+  imports: [PrismaModule, UsersModule, ActivationModule, EmployeesModule],
   controllers: [],
   providers: [PrismaService],
 })

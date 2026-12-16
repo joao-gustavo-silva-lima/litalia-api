@@ -23,6 +23,8 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
+  await db.orm.public.Employee.where({}).deleteAll();
+  await db.orm.public.Customer.where({}).deleteAll();
   await db.orm.public.User.where({}).deleteAll();
 });
 
