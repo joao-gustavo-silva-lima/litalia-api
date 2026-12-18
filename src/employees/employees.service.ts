@@ -65,12 +65,7 @@ export class EmployeesService {
   }
 
   async remove(id: string) {
-    const removedEmployee = await this.employeesRepository.remove(id);
-
-    if (removedEmployee === null) {
-      throw new EmployeeNotFoundError(id);
-    }
-
-    return removedEmployee;
+    await this.findOne(id);
+    await this.employeesRepository.remove(id);
   }
 }

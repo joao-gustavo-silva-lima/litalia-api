@@ -25,11 +25,9 @@ export class EmployeesRepository {
       .first();
   }
 
-  remove(id: string) {
-    return this.prismaService.db.orm.public.Employee.whereUnique({
+  async remove(id: string) {
+    await this.prismaService.db.orm.public.Employee.whereUnique({
       id,
-    })
-      .include('user')
-      .delete();
+    }).delete();
   }
 }
