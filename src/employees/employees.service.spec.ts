@@ -9,19 +9,6 @@ import { EmployeesService } from './employees.service.js';
 import { createEmployeeDtoFixture } from './testing/fixture/create-employee-dto.fixture.js';
 import { employeeDtoFixture } from './testing/fixture/employee-dto.fixture.js';
 
-const userId = '00000000-0000-4000-8000-000000000001';
-const employeeId = '00000000-0000-4000-8000-000000000002';
-const user = {
-  id: userId,
-  name: createEmployeeDtoFixture.name,
-  email: createEmployeeDtoFixture.email,
-};
-const employee = {
-  id: employeeId,
-  userId,
-  position: employeeDtoFixture.position,
-};
-
 const { mock: userPrismaMock, shortHandMock: userMock } = mockPrismaFactory(
   'User',
   ['where', 'first', 'create', 'whereUnique', 'update', 'delete'],
@@ -71,12 +58,12 @@ beforeEach(async () => {
 describe('create', () => {
   it('creates the user and employee through Prisma', async () => {
     userMock.first.mockResolvedValueOnce(null);
-    userMock.create.mockResolvedValueOnce(user);
-    employeeMock.create.mockResolvedValueOnce(employee);
+    userMock.create.mockResolvedValueOnce(employeeDtoFixture.user);
+    employeeMock.create.mockResolvedValueOnce(employeeDtoFixture);
 
     const result = await service.create(createEmployeeDtoFixture);
 
-    expect(result).toStrictEqual({ ...employee, user });
+    expect(result).toStrictEqual(employeeDtoFixture);
     expect(userMock.where).toHaveBeenCalledExactlyOnceWith(
       expect.any(Function),
     );
@@ -86,26 +73,28 @@ describe('create', () => {
       email: createEmployeeDtoFixture.email,
     });
     expect(employeeMock.create).toHaveBeenCalledExactlyOnceWith({
-      userId,
+      userId: employeeDtoFixture.userId,
       position: createEmployeeDtoFixture.position,
     });
   });
 
   it('removes the user through Prisma when employee creation fails', async () => {
     const error = new Error('employee creation failed');
-    userMock.first.mockResolvedValueOnce(null).mockResolvedValueOnce(user);
-    userMock.create.mockResolvedValueOnce(user);
-    userMock.delete.mockResolvedValueOnce(user);
+    userMock.first
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(employeeDtoFixture.user);
+    userMock.create.mockResolvedValueOnce(employeeDtoFixture.user);
+    userMock.delete.mockResolvedValueOnce(employeeDtoFixture.user);
     employeeMock.create.mockRejectedValueOnce(error);
 
     await expect(service.create(createEmployeeDtoFixture)).rejects.toBe(error);
 
     expect(employeeMock.create).toHaveBeenNthCalledWith(1, {
-      userId,
+      userId: employeeDtoFixture.userId,
       position: createEmployeeDtoFixture.position,
     });
     expect(userMock.whereUnique).toHaveBeenNthCalledWith(2, {
-      id: userId,
+      id: employeeDtoFixture.userId,
     });
     expect(userMock.delete).toHaveBeenCalledExactlyOnceWith();
   });
@@ -113,24 +102,24 @@ describe('create', () => {
 
 describe('findAll', () => {
   it('returns employees with their users loaded through Prisma', async () => {
-    employeeMock.all.mockResolvedValueOnce([{ ...employee, user }]);
+    employeeMock.all.mockResolvedValueOnce([employeeDtoFixture]);
 
     const result = await service.findAll();
 
-    expect(result).toStrictEqual([{ ...employee, user }]);
+    expect(result).toStrictEqual([employeeDtoFixture]);
     expect(employeeMock.all).toHaveBeenCalledExactlyOnceWith();
   });
 });
 
 describe('findOne', () => {
   it('loads the employee and its user through Prisma', async () => {
-    employeeMock.first.mockResolvedValueOnce({ ...employee, user });
+    employeeMock.first.mockResolvedValueOnce(employeeDtoFixture);
 
-    const result = await service.findOne(employeeId);
+    const result = await service.findOne(employeeDtoFixture.id);
 
-    expect(result).toStrictEqual({ ...employee, user });
+    expect(result).toStrictEqual(employeeDtoFixture);
     expect(employeeMock.whereUnique).toHaveBeenCalledExactlyOnceWith({
-      id: employeeId,
+      id: employeeDtoFixture.id,
     });
     expect(employeeMock.first).toHaveBeenCalledExactlyOnceWith();
   });
@@ -138,12 +127,12 @@ describe('findOne', () => {
   it('throws when Prisma finds no employee', async () => {
     employeeMock.first.mockResolvedValueOnce(null);
 
-    await expect(service.findOne(employeeId)).rejects.toThrow(
+    await expect(service.findOne(employeeDtoFixture.id)).rejects.toThrow(
       EmployeeNotFoundError,
     );
 
     expect(employeeMock.whereUnique).toHaveBeenCalledExactlyOnceWith({
-      id: employeeId,
+      id: employeeDtoFixture.id,
     });
     expect(userMock.whereUnique).not.toHaveBeenCalled();
   });
@@ -152,18 +141,28 @@ describe('findOne', () => {
 describe('update', () => {
   it('updates the employee user through Prisma', async () => {
     const updateEmployeeDto = { name: 'Updated Employee' };
-    const updatedUser = { ...user, ...updateEmployeeDto };
-    employeeMock.first.mockResolvedValueOnce(employee);
-    userMock.first.mockResolvedValueOnce(user).mockResolvedValueOnce(user);
+    const updatedUser = { ...employeeDtoFixture.user, ...updateEmployeeDto };
+    employeeMock.first.mockResolvedValueOnce(employeeDtoFixture);
+    userMock.first
+      .mockResolvedValueOnce(employeeDtoFixture.user)
+      .mockResolvedValueOnce(employeeDtoFixture.user);
     userMock.update.mockResolvedValueOnce(updatedUser);
 
-    const result = await service.update(employeeId, updateEmployeeDto);
+    const result = await service.update(
+      employeeDtoFixture.id,
+      updateEmployeeDto,
+    );
 
-    expect(result).toStrictEqual({ ...employee, user: updatedUser });
-    expect(employeeMock.whereUnique).toHaveBeenCalledExactlyOnceWith({
-      id: employeeId,
+    expect(result).toStrictEqual({
+      ...employeeDtoFixture,
+      user: updatedUser,
     });
-    expect(userMock.whereUnique).toHaveBeenCalledWith({ id: userId });
+    expect(employeeMock.whereUnique).toHaveBeenCalledExactlyOnceWith({
+      id: employeeDtoFixture.id,
+    });
+    expect(userMock.whereUnique).toHaveBeenCalledWith({
+      id: employeeDtoFixture.userId,
+    });
     expect(userMock.update).toHaveBeenCalledExactlyOnceWith(updateEmployeeDto);
   });
 
@@ -171,7 +170,9 @@ describe('update', () => {
     employeeMock.first.mockResolvedValueOnce(null);
 
     await expect(
-      service.update(employeeId, { name: 'Updated Employee' }),
+      service.update(employeeDtoFixture.id, {
+        name: 'Updated Employee',
+      }),
     ).rejects.toThrow(EmployeeNotFoundError);
 
     expect(userMock.update).not.toHaveBeenCalled();
@@ -180,11 +181,11 @@ describe('update', () => {
 
 describe('remove', () => {
   it('deletes only the employee through Prisma', async () => {
-    const result = await service.remove(employeeId);
+    const result = await service.remove(employeeDtoFixture.id);
 
     expect(result).toBeUndefined();
     expect(employeeMock.whereUnique).toHaveBeenLastCalledWith({
-      id: employeeId,
+      id: employeeDtoFixture.id,
     });
     expect(employeeMock.delete).toHaveBeenCalledExactlyOnceWith();
     expect(userMock.delete).not.toHaveBeenCalled();

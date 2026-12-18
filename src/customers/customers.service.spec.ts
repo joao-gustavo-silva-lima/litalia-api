@@ -7,27 +7,10 @@ import { CustomersRepository } from './customers.repository.js';
 import { CustomersService } from './customers.service.js';
 import { CustomerNotFoundError } from './errors/customer-not-found.error.js';
 import { createCustomerDtoFixture } from './testing/fixtures/create-customer-dto.fixture.js';
-import { customerDtoFixture } from './testing/fixtures/customer-dto.fixture.js';
-
-const userId = '00000000-0000-4000-8000-000000000001';
-const customerId = '00000000-0000-4000-8000-000000000002';
-const user = {
-  id: userId,
-  name: createCustomerDtoFixture.name,
-  email: createCustomerDtoFixture.email,
-  status: 'PENDING_ACTIVATION',
-  passwordHash: null,
-  emailVerifiedAt: null,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-};
-const customer = {
-  id: customerId,
-  userId,
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  user,
-};
+import {
+  customerDtoFixture,
+  customerRecordFixture,
+} from './testing/fixtures/customer-dto.fixture.js';
 
 const { mock: userPrismaMock, shortHandMock: userMock } = mockPrismaFactory(
   'User',
@@ -78,8 +61,8 @@ beforeEach(async () => {
 describe('create', () => {
   it('creates a user and customer linked by userId', async () => {
     userMock.first.mockResolvedValueOnce(null);
-    userMock.create.mockResolvedValueOnce(user);
-    customerMock.create.mockResolvedValueOnce(customer);
+    userMock.create.mockResolvedValueOnce(customerDtoFixture.user);
+    customerMock.create.mockResolvedValueOnce(customerRecordFixture);
 
     const result = await service.create(createCustomerDtoFixture);
 
@@ -88,30 +71,36 @@ describe('create', () => {
       createCustomerDtoFixture,
     );
     expect(customerMock.include).toHaveBeenCalledExactlyOnceWith('user');
-    expect(customerMock.create).toHaveBeenCalledExactlyOnceWith({ userId });
+    expect(customerMock.create).toHaveBeenCalledExactlyOnceWith({
+      userId: customerDtoFixture.userId,
+    });
   });
 
   it('removes the created user if customer creation fails', async () => {
     const error = new Error('customer creation failed');
-    userMock.first.mockResolvedValueOnce(null).mockResolvedValueOnce(user);
-    userMock.create.mockResolvedValueOnce(user);
-    userMock.delete.mockResolvedValueOnce(user);
+    userMock.first
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(customerDtoFixture.user);
+    userMock.create.mockResolvedValueOnce(customerDtoFixture.user);
+    userMock.delete.mockResolvedValueOnce(customerDtoFixture.user);
     customerMock.create.mockRejectedValueOnce(error);
 
     await expect(service.create(createCustomerDtoFixture)).rejects.toBe(error);
 
-    expect(customerMock.create).toHaveBeenCalledExactlyOnceWith({ userId });
+    expect(customerMock.create).toHaveBeenCalledExactlyOnceWith({
+      userId: customerDtoFixture.userId,
+    });
     expect(userMock.delete).toHaveBeenCalledExactlyOnceWith();
   });
 });
 
 describe('findAll', () => {
   it('returns all customers with their users loaded by the repository', async () => {
-    customerMock.all.mockResolvedValueOnce([customer]);
+    customerMock.all.mockResolvedValueOnce([customerRecordFixture]);
 
     const result = await service.findAll();
 
-    expect(result).toStrictEqual([customer]);
+    expect(result).toStrictEqual([customerRecordFixture]);
     expect(customerMock.include).toHaveBeenCalledExactlyOnceWith('user');
     expect(customerMock.all).toHaveBeenCalledExactlyOnceWith();
   });
@@ -119,13 +108,13 @@ describe('findAll', () => {
 
 describe('findOne', () => {
   it('returns the customer with its user loaded by the repository', async () => {
-    customerMock.first.mockResolvedValueOnce(customer);
+    customerMock.first.mockResolvedValueOnce(customerRecordFixture);
 
-    const result = await service.findOne(customerId);
+    const result = await service.findOne(customerDtoFixture.id);
 
-    expect(result).toStrictEqual(customer);
+    expect(result).toStrictEqual(customerRecordFixture);
     expect(customerMock.whereUnique).toHaveBeenCalledExactlyOnceWith({
-      id: customerId,
+      id: customerDtoFixture.id,
     });
     expect(customerMock.include).toHaveBeenCalledExactlyOnceWith('user');
   });
@@ -133,7 +122,7 @@ describe('findOne', () => {
   it('throws CustomerNotFoundError when customer does not exist', async () => {
     customerMock.first.mockResolvedValueOnce(null);
 
-    await expect(service.findOne(customerId)).rejects.toThrow(
+    await expect(service.findOne(customerDtoFixture.id)).rejects.toThrow(
       CustomerNotFoundError,
     );
   });
@@ -142,14 +131,23 @@ describe('findOne', () => {
 describe('update', () => {
   it('updates the customer user details through UsersService', async () => {
     const updateCustomerDto = { name: 'Updated Customer' };
-    const updatedUser = { ...user, ...updateCustomerDto };
-    customerMock.first.mockResolvedValueOnce(customer);
-    userMock.first.mockResolvedValueOnce(user);
+    const updatedUser = {
+      ...customerDtoFixture.user,
+      ...updateCustomerDto,
+    };
+    customerMock.first.mockResolvedValueOnce(customerRecordFixture);
+    userMock.first.mockResolvedValueOnce(customerDtoFixture.user);
     userMock.update.mockResolvedValueOnce(updatedUser);
 
-    const result = await service.update(customerId, updateCustomerDto);
+    const result = await service.update(
+      customerDtoFixture.id,
+      updateCustomerDto,
+    );
 
-    expect(result).toStrictEqual({ ...customer, user: updatedUser });
+    expect(result).toStrictEqual({
+      ...customerRecordFixture,
+      user: updatedUser,
+    });
     expect(userMock.update).toHaveBeenCalledExactlyOnceWith(updateCustomerDto);
   });
 
@@ -157,7 +155,9 @@ describe('update', () => {
     customerMock.first.mockResolvedValueOnce(null);
 
     await expect(
-      service.update(customerId, { name: 'Updated Customer' }),
+      service.update(customerDtoFixture.id, {
+        name: 'Updated Customer',
+      }),
     ).rejects.toThrow(CustomerNotFoundError);
 
     expect(userMock.update).not.toHaveBeenCalled();
@@ -166,14 +166,14 @@ describe('update', () => {
 
 describe('remove', () => {
   it('deletes only the customer and preserves the associated user', async () => {
-    customerMock.first.mockResolvedValueOnce(customer);
-    customerMock.delete.mockResolvedValueOnce(customer);
+    customerMock.first.mockResolvedValueOnce(customerRecordFixture);
+    customerMock.delete.mockResolvedValueOnce(customerRecordFixture);
 
-    const result = await service.remove(customerId);
+    const result = await service.remove(customerDtoFixture.id);
 
     expect(result).toBeUndefined();
     expect(customerMock.whereUnique).toHaveBeenLastCalledWith({
-      id: customerId,
+      id: customerDtoFixture.id,
     });
     expect(customerMock.delete).toHaveBeenCalledExactlyOnceWith();
     expect(userMock.delete).not.toHaveBeenCalled();
@@ -182,7 +182,7 @@ describe('remove', () => {
   it('does not delete when customer does not exist', async () => {
     customerMock.first.mockResolvedValueOnce(null);
 
-    await expect(service.remove(customerId)).rejects.toThrow(
+    await expect(service.remove(customerDtoFixture.id)).rejects.toThrow(
       CustomerNotFoundError,
     );
 
