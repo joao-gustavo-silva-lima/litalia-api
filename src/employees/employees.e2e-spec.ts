@@ -216,7 +216,7 @@ describe('DELETE /employees/:id', () => {
       `/employees/${created.body.id}`,
     );
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(204);
     expect(
       await db.orm.public.Employee.whereUnique({
         id: created.body.id,

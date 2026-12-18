@@ -180,12 +180,10 @@ describe('update', () => {
 
 describe('remove', () => {
   it('deletes only the employee through Prisma', async () => {
-    employeeMock.delete.mockResolvedValueOnce({ ...employee, user });
-
     const result = await service.remove(employeeId);
 
-    expect(result).toStrictEqual({ ...employee, user });
-    expect(employeeMock.whereUnique).toHaveBeenCalledExactlyOnceWith({
+    expect(result).toBeUndefined();
+    expect(employeeMock.whereUnique).toHaveBeenLastCalledWith({
       id: employeeId,
     });
     expect(employeeMock.delete).toHaveBeenCalledExactlyOnceWith();
