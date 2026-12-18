@@ -39,6 +39,7 @@
     "jet-logger": "^3.0.3",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
+    "resend": "^6.49.0",
     "rxjs": "^7.8.1",
     "temporal-polyfill": "^1.0.9"
   },
